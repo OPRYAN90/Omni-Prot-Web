@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+.env.local
+.env*.local
+
+# Next.js
+.next/
+out/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Modal
+.modal/
+
+# Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Logs
+*.log
+npm-debug.log*
+
+# HuggingFace cache (don't commit model weights)
+.cache/
+huggingface/
+
+# Misc
+*.pem
+coverage/
+backend_modal/omniprot/weights/
+backend_modal/omniprot/data/
+backend_modal/bp_parts/
