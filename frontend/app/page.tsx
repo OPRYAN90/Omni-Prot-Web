@@ -15,10 +15,10 @@ import { validateSequenceInput } from "@/lib/sequence";
 // Example protein sequence for demo
 const EXAMPLE_SEQUENCE = `VRDAYIAKPENCVYECGITQDCNKLCTENGAESGYCQWGGKYGNACWCIKLPDSVPIRVPGKCQ`;
 
-const GO_SCORE_CUTOFF = 0.7;
+const GO_SCORE_CUTOFF: Record<string, number> = { MF: 0.55, BP: 0.40, CC: 0.50 };
 const EC_SCORE_CUTOFF = 0.7;
-const GO_MAX_DISPLAY = 75;
-const EC_MAX_DISPLAY = 25;
+const GO_MAX_DISPLAY = 1000;
+const EC_MAX_DISPLAY = 1000;
 const GO_NAMESPACES: GoNamespace[] = ["MF", "BP", "CC"];
 
 type GoNamespace = "MF" | "BP" | "CC";
@@ -165,7 +165,8 @@ export default function HomePage() {
 
     const groups: Record<GoNamespace, GoPrediction[]> = { MF: [], BP: [], CC: [] };
     for (const p of result.result.top_k) {
-      if (p.score < GO_SCORE_CUTOFF) continue;
+      const cutoff = GO_SCORE_CUTOFF[p.namespace] ?? 0.5;
+      if (p.score < cutoff) continue;
       if (p.namespace === "MF" || p.namespace === "BP" || p.namespace === "CC") {
         groups[p.namespace].push(p);
       }
@@ -363,10 +364,7 @@ export default function HomePage() {
               <div style={styles.infoCard} role="dialog" aria-label="About Omni-Prot">
                 <div style={styles.infoTitle}>About Omni-Prot</div>
                 <div style={styles.infoText}>
-                  Omni-Prot generates embeddings with multiple protein language models and then applies task-specific heads.
-                  This web demo is primarily optimized for Gene Ontology (GO) prediction; GO terms are shown at ≥70%
-                  confidence and include quick definitions with links to AmiGO. EC and Stability are provided as auxiliary
-                  outputs and may be less validated due to the limited training data.
+                  Omni-Prot generates embeddings with multiple protein language models and then applies task-specific heads. This web demo is primarily optimized for Gene Ontology (GO) prediction; GO terms are shown above ontology-specific confidence thresholds (≥55% for MF, ≥40% for BP, ≥50% for CC) and include quick definitions with links to AmiGO. EC and Stability are provided as auxiliary outputs and may be less validated due to the limited training data.
                 </div>
               </div>
             )}
@@ -610,7 +608,7 @@ export default function HomePage() {
                             </div>
                             {group.length === 0 ? (
                               <div style={styles.placeholderNote}>
-                                No {ns} terms above {Math.round(GO_SCORE_CUTOFF * 100)}%.
+                                No {ns} terms above {Math.round((GO_SCORE_CUTOFF[ns] ?? 0.5) * 100)}%.
                               </div>
                             ) : (
                               <div style={styles.list}>
@@ -651,7 +649,7 @@ export default function HomePage() {
                     </div>
                   ) : goPredictionsForDisplay.length === 0 ? (
                     <div style={styles.placeholderNote}>
-                      No terms above {Math.round(GO_SCORE_CUTOFF * 100)}% threshold for this tab.
+                      No terms above {Math.round((GO_SCORE_CUTOFF[goDisplayMode?.toUpperCase() ?? "MF"] ?? 0.5) * 100)}% threshold for this tab.
                     </div>
                   ) : (
                     <div style={styles.list}>
